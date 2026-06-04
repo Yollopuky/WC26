@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ЧМ 2026 — Группы + 3-и места + бомбардиры/ассисты/карточки</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #1a472a;
+            padding: 30px 20px;
+            margin: 0;
+        }
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: #fefaf0;
+            border-radius: 32px;
+            padding: 25px 25px 40px 25px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        h1 {
+            font-size: 32px;
+            text-align: center;
+            background: linear-gradient(135deg, #1e5631, #2e8b57);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 8px;
+        }
+        .sub {
+            text-align: center;
+            color: #2c5e2e;
+            border-bottom: 2px solid #d4dec4;
+            padding-bottom: 18px;
+            margin-bottom: 25px;
+        }
+        .stats-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 40px;
+            justify-content: center;
+        }
+        .stat-card {
+            flex: 1;
+            min-width: 260px;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .stat-card h3 {
+            background: #2c5e2e;
+            color: white;
+            margin: 0;
+            padding: 12px 16px;
+            font-size: 20px;
+            text-align: center;
+        }
+        .stat-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .stat-table th {
+            background: #eef3e6;
+            padding: 8px;
+            text-align: center;
+        }
+        .stat-table td {
+            padding: 8px;
+            border-bottom: 1px solid #e4eade;
+            vertical-align: middle;
+        }
+        .player-team {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .flag-small {
+            width: 32px;
+            height: auto;
+            border-radius: 4px;
+        }
+        .group-block, .third-place-block {
+            background: white;
+            border-radius: 28px;
+            margin-bottom: 45px;
+            overflow: hidden;
+            border: 1px solid #e2e8d5;
+        }
+        .group-title, .third-title {
+            background: #2c5e2e;
+            color: white;
+            font-size: 26px;
+            font-weight: bold;
+            padding: 12px 22px;
+        }
+        .third-title {
+            background: #1e5a7a;
+        }
+        .group-inner {
+            padding: 20px 22px 22px;
+        }
+        .standings-table, .matches-table, .third-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            margin-bottom: 25px;
+            background: #fff;
+        }
+        .standings-table th, .matches-table th, .third-table th {
+            background-color: #eef3e6;
+            padding: 12px 8px;
+            text-align: center;
+            border-bottom: 2px solid #cbdcc0;
+        }
+        .standings-table td, .matches-table td, .third-table td {
+            padding: 12px 8px;
+            border-bottom: 1px solid #e4eade;
+        }
+        /* Подсветка мест в группах */
+        .top1-row { background-color: #c8e6c9 !important; }
+        .top2-row { background-color: #dcedc8 !important; }
+        .top3-qualified-row { background-color: #b3e5fc !important; }
+        .team-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .team-name {
+            display: flex;
+            flex-direction: column;
+        }
+        .team-owner {
+            font-size: 10px;
+            background: #fef1ce;
+            padding: 2px 8px;
+            border-radius: 20px;
+            margin-top: 4px;
+            width: fit-content;
+        }
+        .match-row {
+            background-color: #fefcf7;
+        }
+        .score-input {
+            width: 70px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 16px;
+            padding: 6px;
+            border: 2px solid #cbdcc0;
+            border-radius: 14px;
+            font-family: monospace;
+        }
+        .btn-update {
+            background: #2e7d32;
+            border: none;
+            color: white;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+        .reset-btn {
+            background: #b26a2c;
+            margin-left: 12px;
+        }
+        .stats-btn {
+            background: #3a6b92;
+            margin-left: 8px;
+            font-size: 11px;
+            padding: 4px 12px;
+        }
+        .stats-panel-row {
+            margin-top: 8px;
+            background: #f9f6e8;
+            border-radius: 20px;
+            padding: 12px;
+            display: none;
+        }
+        .stats-panel-row.open {
+            display: block;
+        }
+        .stats-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 8px;
+        }
+        .stats-team {
+            flex: 1;
+            background: white;
+            padding: 10px;
+            border-radius: 16px;
+        }
+        .stats-team label {
+            font-weight: bold;
+            display: block;
+            margin: 6px 0 4px;
+            font-size: 12px;
+        }
+        .stats-input {
+            width: 100%;
+            padding: 5px;
+            border-radius: 12px;
+            border: 1px solid #ccc;
+            font-size: 12px;
+        }
+        .save-stats {
+            background: #4c7a34;
+            margin-top: 10px;
+        }
+        .match-datetime {
+            white-space: nowrap;
+            font-weight: 500;
+            background: #eef2e9;
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 12px;
+            text-align: center;
+        }
+        .legend {
+            font-size: 12px;
+            background: #f5f2e8;
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            margin-top: 10px;
+            margin-right: 10px;
+        }
+        @media (max-width: 800px) {
+            .score-input { width: 55px; }
+            .match-datetime { font-size: 10px; white-space: normal; }
+            .stats-team { min-width: 100%; }
+        }
+        footer {
+            text-align: center;
+            font-size: 12px;
+            color: #6d7a66;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🏆 ЧЕМПИОНАТ МИРА 2026 🏆</h1>
+    <div class="sub">
+        📅 Екатеринбург (UTC+5) • Групповой этап • Владельцы<br>
+        ⚽ Голы, минуты, ассисты, 🟥 красные карточки – всё динамически
+    </div>
+
+    <!-- Три статистические таблицы с бутылками пива -->
+    <div class="stats-panel">
+        <div class="stat-card"><h3>⚡ Бомбардиры 🍺🍺🍺</h3><table class="stat-table"><thead><tr><th>Игрок</th><th>Команда</th><th>Голы</th><th>Владелец</th></tr></thead><tbody id="goalscorers-body"></tbody></table></div>
+        <div class="stat-card"><h3>🎯 Ассистенты 🍺🍺</h3><table class="stat-table"><thead><tr><th>Игрок</th><th>Команда</th><th>Ассисты</th><th>Владелец</th></tr></thead><tbody id="assists-body"></tbody></table></div>
+        <div class="stat-card"><h3>🟥 Красные карточки 🍺</h3><table class="stat-table"><thead><tr><th>Игрок</th><th>Команда</th><th>Минута</th><th>Владелец</th></tr></thead><tbody id="reds-body"></tbody></table></div>
+    </div>
+
+    <!-- Контейнер для всех групп -->
+    <div id="groups-container"></div>
+
+    <!-- Таблица рейтинга 3-х мест (теперь внизу) -->
+    <div class="third-place-block">
+        <div class="third-title">📊 Рейтинг 3-х мест (топ-8 выходят в плей-офф)</div>
+        <div class="group-inner">
+            <table class="third-table" id="third-place-table">
+                <thead><tr><th>Место</th><th>Группа</th><th>Команда</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>Мячи</th><th>±</th><th>Очки</th></tr></thead>
+                <tbody id="third-place-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <footer>
+        <div class="legend">🎨 Цвета в группах: <span style="background:#c8e6c9; padding:2px 8px;">1-е место</span> <span style="background:#dcedc8; padding:2px 8px;">2-е место</span> <span style="background:#b3e5fc; padding:2px 8px;">3-е место (топ-8)</span> — выход в плей-офф</div>
+        <div class="legend">📊 В таблице третьих мест синим выделены 8 лучших команд, проходящих дальше.</div>
+        <br>💡 Для каждого матча: введите счёт → «Обновить таблицу» → «⚽ Статистика» → заполните авторов голов (можно с минутами: "Месси 23, Мартинес 67"), голевые передачи, удаления (например: "Рамос 78") → «Сохранить».
+    </footer>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // 1. ВЛАДЕЛЬЦЫ И ФЛАГИ
+    // --------------------------------------------------------------
+    const ownerMap = {
+        "Англия": "Андрей", "Гана": "Андрей", "Марокко": "Андрей", "Мексика": "Андрей",
+        "Новая Зеландия": "Андрей", "Босния и Герцеговина": "Андрей",
+        "США": "Антон", "Аргентина": "Антон", "Южная Корея": "Антон", "Иордания": "Антон",
+        "Иран": "Антон", "Хорватия": "Антон",
+        "Германия": "Сергей Панов", "Япония": "Сергей Панов", "Эквадор": "Сергей Панов",
+        "Кот-д'Ивуар": "Сергей Панов", "Кабо-Верде": "Сергей Панов", "Гаити": "Сергей Панов",
+        "Чехия": "Виль", "Катар": "Виль", "ДР Конго": "Виль", "Сенегал": "Виль",
+        "Бельгия": "Виль", "Бразилия": "Виль",
+        "Уругвай": "Сергей Коряковский", "Ирак": "Сергей Коряковский", "Шотландия": "Сергей Коряковский",
+        "Австрия": "Сергей Коряковский", "Португалия": "Сергей Коряковский", "Австралия": "Сергей Коряковский",
+        "Турция": "Миша Авдеев", "Норвегия": "Миша Авдеев", "Узбекистан": "Миша Авдеев",
+        "Саудовская Аравия": "Миша Авдеев", "Египет": "Миша Авдеев", "Нидерланды": "Миша Авдеев",
+        "Испания": "Филипп", "Швейцария": "Филипп", "Швеция": "Филипп", "Парагвай": "Филипп",
+        "Тунис": "Филипп", "Панама": "Филипп",
+        "ЮАР": "Миша Столяров", "Канада": "Миша Столяров", "Кюрасао": "Миша Столяров",
+        "Франция": "Миша Столяров", "Алжир": "Миша Столяров", "Колумбия": "Миша Столяров"
+    };
+    const flagCodes = {
+        "Мексика":"mx","ЮАР":"za","Южная Корея":"kr","Чехия":"cz","Канада":"ca","Босния и Герцеговина":"ba","Катар":"qa","Швейцария":"ch",
+        "Бразилия":"br","Марокко":"ma","Гаити":"ht","Шотландия":"gb-sct","США":"us","Парагвай":"py","Австралия":"au","Турция":"tr",
+        "Германия":"de","Кюрасао":"cw","Кот-д'Ивуар":"ci","Эквадор":"ec","Нидерланды":"nl","Япония":"jp","Тунис":"tn","Швеция":"se",
+        "Бельгия":"be","Египет":"eg","Иран":"ir","Новая Зеландия":"nz","Испания":"es","Кабо-Верде":"cv","Саудовская Аравия":"sa","Уругвай":"uy",
+        "Франция":"fr","Сенегал":"sn","Ирак":"iq","Норвегия":"no","Аргентина":"ar","Алжир":"dz","Австрия":"at","Иордания":"jo",
+        "Португалия":"pt","ДР Конго":"cd","Узбекистан":"uz","Колумбия":"co","Англия":"gb-eng","Хорватия":"hr","Гана":"gh","Панама":"pa"
+    };
+    function getFlagUrl(code) {
+        if (code === 'gb-sct') return 'https://flagpedia.net/data/flags/icon/72x54/gb-sct.png';
+        if (code === 'gb-eng') return 'https://flagpedia.net/data/flags/icon/72x54/gb-eng.png';
+        return `https://flagcdn.com/64x48/${code}.png`;
+    }
+
+    // --------------------------------------------------------------
+    // 2. РАСПИСАНИЕ МАТЧЕЙ (UTC+5)
+    // --------------------------------------------------------------
+    const schedule = {
+        A:[{date:"12 июня 2026",time:"02:00",team1:"Мексика",team2:"ЮАР"},{date:"12 июня 2026",time:"09:00",team1:"Южная Корея",team2:"Чехия"},{date:"18 июня 2026",time:"21:00",team1:"Чехия",team2:"ЮАР"},{date:"19 июня 2026",time:"06:00",team1:"Мексика",team2:"Южная Корея"},{date:"25 июня 2026",time:"06:00",team1:"Чехия",team2:"Мексика"},{date:"25 июня 2026",time:"06:00",team1:"ЮАР",team2:"Южная Корея"}],
+        B:[{date:"13 июня 2026",time:"02:00",team1:"Канада",team2:"Босния и Герцеговина"},{date:"14 июня 2026",time:"02:00",team1:"Катар",team2:"Швейцария"},{date:"19 июня 2026",time:"02:00",team1:"Швейцария",team2:"Босния и Герцеговина"},{date:"19 июня 2026",time:"05:00",team1:"Канада",team2:"Катар"},{date:"25 июня 2026",time:"02:00",team1:"Швейцария",team2:"Канада"},{date:"25 июня 2026",time:"02:00",team1:"Босния и Герцеговина",team2:"Катар"}],
+        C:[{date:"14 июня 2026",time:"05:00",team1:"Бразилия",team2:"Марокко"},{date:"14 июня 2026",time:"08:00",team1:"Гаити",team2:"Шотландия"},{date:"20 июня 2026",time:"05:00",team1:"Шотландия",team2:"Марокко"},{date:"20 июня 2026",time:"08:00",team1:"Бразилия",team2:"Гаити"},{date:"25 июня 2026",time:"03:00",team1:"Шотландия",team2:"Бразилия"},{date:"25 июня 2026",time:"03:00",team1:"Марокко",team2:"Гаити"}],
+        D:[{date:"13 июня 2026",time:"08:00",team1:"США",team2:"Парагвай"},{date:"14 июня 2026",time:"11:00",team1:"Австралия",team2:"Турция"},{date:"20 июня 2026",time:"09:00",team1:"Турция",team2:"Парагвай"},{date:"20 июня 2026",time:"02:00",team1:"США",team2:"Австралия"},{date:"26 июня 2026",time:"07:00",team1:"Турция",team2:"США"},{date:"26 июня 2026",time:"07:00",team1:"Парагвай",team2:"Австралия"}],
+        E:[{date:"15 июня 2026",time:"00:00",team1:"Германия",team2:"Кюрасао"},{date:"15 июня 2026",time:"06:00",team1:"Кот-д'Ивуар",team2:"Эквадор"},{date:"21 июня 2026",time:"01:00",team1:"Кюрасао",team2:"Эквадор"},{date:"21 июня 2026",time:"04:00",team1:"Германия",team2:"Кот-д'Ивуар"},{date:"26 июня 2026",time:"03:00",team1:"Кюрасао",team2:"Кот-д'Ивуар"},{date:"26 июня 2026",time:"03:00",team1:"Эквадор",team2:"Германия"}],
+        F:[{date:"15 июня 2026",time:"03:00",team1:"Нидерланды",team2:"Япония"},{date:"15 июня 2026",time:"09:00",team1:"Швеция",team2:"Тунис"},{date:"21 июня 2026",time:"07:00",team1:"Япония",team2:"Тунис"},{date:"21 июня 2026",time:"10:00",team1:"Нидерланды",team2:"Швеция"},{date:"26 июня 2026",time:"02:00",team1:"Япония",team2:"Швеция"},{date:"26 июня 2026",time:"02:00",team1:"Тунис",team2:"Нидерланды"}],
+        G:[{date:"16 июня 2026",time:"02:00",team1:"Бельгия",team2:"Египет"},{date:"16 июня 2026",time:"08:00",team1:"Иран",team2:"Новая Зеландия"},{date:"22 июня 2026",time:"01:00",team1:"Египет",team2:"Новая Зеландия"},{date:"22 июня 2026",time:"04:00",team1:"Бельгия",team2:"Иран"},{date:"27 июня 2026",time:"02:00",team1:"Египет",team2:"Иран"},{date:"27 июня 2026",time:"02:00",team1:"Новая Зеландия",team2:"Бельгия"}],
+        H:[{date:"15 июня 2026",time:"23:00",team1:"Испания",team2:"Кабо-Верде"},{date:"16 июня 2026",time:"05:00",team1:"Саудовская Аравия",team2:"Уругвай"},{date:"22 июня 2026",time:"07:00",team1:"Уругвай",team2:"Кабо-Верде"},{date:"22 июня 2026",time:"10:00",team1:"Испания",team2:"Саудовская Аравия"},{date:"27 июня 2026",time:"03:00",team1:"Уругвай",team2:"Испания"},{date:"27 июня 2026",time:"03:00",team1:"Кабо-Верде",team2:"Саудовская Аравия"}],
+        I:[{date:"17 июня 2026",time:"02:00",team1:"Франция",team2:"Сенегал"},{date:"17 июня 2026",time:"05:00",team1:"Ирак",team2:"Норвегия"},{date:"23 июня 2026",time:"01:00",team1:"Норвегия",team2:"Сенегал"},{date:"23 июня 2026",time:"04:00",team1:"Франция",team2:"Ирак"},{date:"27 июня 2026",time:"04:00",team1:"Норвегия",team2:"Франция"},{date:"27 июня 2026",time:"04:00",team1:"Сенегал",team2:"Ирак"}],
+        J:[{date:"17 июня 2026",time:"08:00",team1:"Аргентина",team2:"Алжир"},{date:"17 июня 2026",time:"11:00",team1:"Австрия",team2:"Иордания"},{date:"23 июня 2026",time:"07:00",team1:"Алжир",team2:"Иордания"},{date:"23 июня 2026",time:"10:00",team1:"Аргентина",team2:"Австрия"},{date:"28 июня 2026",time:"02:00",team1:"Алжир",team2:"Австрия"},{date:"28 июня 2026",time:"02:00",team1:"Иордания",team2:"Аргентина"}],
+        K:[{date:"18 июня 2026",time:"00:00",team1:"Португалия",team2:"ДР Конго"},{date:"18 июня 2026",time:"09:00",team1:"Узбекистан",team2:"Колумбия"},{date:"24 июня 2026",time:"01:00",team1:"ДР Конго",team2:"Колумбия"},{date:"24 июня 2026",time:"04:00",team1:"Португалия",team2:"Узбекистан"},{date:"28 июня 2026",time:"03:00",team1:"ДР Конго",team2:"Узбекистан"},{date:"28 июня 2026",time:"03:00",team1:"Колумбия",team2:"Португалия"}],
+        L:[{date:"18 июня 2026",time:"03:00",team1:"Англия",team2:"Хорватия"},{date:"18 июня 2026",time:"06:00",team1:"Гана",team2:"Панама"},{date:"24 июня 2026",time:"07:00",team1:"Хорватия",team2:"Панама"},{date:"24 июня 2026",time:"10:00",team1:"Англия",team2:"Гана"},{date:"28 июня 2026",time:"04:00",team1:"Хорватия",team2:"Гана"},{date:"28 июня 2026",time:"04:00",team1:"Панама",team2:"Англия"}]
+    };
+
+    // --------------------------------------------------------------
+    // 3. ХРАНИЛИЩЕ ДАННЫХ
+    // --------------------------------------------------------------
+    let allScores = {};
+    let allStats = {};
+
+    function initData() {
+        for (let g of Object.keys(schedule)) {
+            allScores[g] = schedule[g].map(() => null);
+            allStats[g] = schedule[g].map(() => ({
+                team1Goals: {}, team1Assists: {}, team2Goals: {}, team2Assists: {},
+                team1Reds: [], team2Reds: []
+            }));
+        }
+    }
+    initData();
+
+    function parseGoalsWithMinutes(str) {
+        const result = {};
+        if (!str.trim()) return result;
+        const parts = str.split(/[,;]+/);
+        for (let part of parts) {
+            part = part.trim();
+            if (!part) continue;
+            let dashMatch = part.match(/^(.+?)-(\d+)$/);
+            if (dashMatch) {
+                let name = dashMatch[1].trim();
+                let cnt = parseInt(dashMatch[2]);
+                if (!result[name]) result[name] = [];
+                for (let i=0; i<cnt; i++) result[name].push({ minute: "", count: 1 });
+                continue;
+            }
+            let words = part.split(/\s+/);
+            if (words.length === 0) continue;
+            let minute = "";
+            let playerName = "";
+            if (words.length === 1) {
+                playerName = words[0];
+            } else {
+                let last = words[words.length-1];
+                if (/^(\d+|\d+\+\d+)$/.test(last)) {
+                    minute = last;
+                    playerName = words.slice(0, -1).join(' ');
+                } else {
+                    playerName = part;
+                }
+            }
+            playerName = playerName.trim();
+            if (!playerName) continue;
+            if (!result[playerName]) result[playerName] = [];
+            result[playerName].push({ minute: minute, count: 1 });
+        }
+        return result;
+    }
+
+    function parseReds(str) {
+        const reds = [];
+        if (!str.trim()) return reds;
+        const parts = str.split(/[,;]+/);
+        for (let part of parts) {
+            part = part.trim();
+            if (!part) continue;
+            let match = part.match(/^(.+?)\s+(\d+|\d+\+\d+)$/);
+            if (match) {
+                reds.push({ player: match[1].trim(), minute: match[2] });
+            } else {
+                reds.push({ player: part, minute: "" });
+            }
+        }
+        return reds;
+    }
+
+    function updateAllStatsTables() {
+        let scorers = {}, assisters = {}, redCards = [];
+        for (let g of Object.keys(schedule)) {
+            const matches = schedule[g];
+            const stats = allStats[g];
+            for (let i=0; i<matches.length; i++) {
+                const m = matches[i];
+                const st = stats[i];
+                if (!st) continue;
+                for (let [player, goalEntries] of Object.entries(st.team1Goals)) {
+                    const key = `${player}_${m.team1}`;
+                    if (!scorers[key]) scorers[key] = { name: player, team: m.team1, goals: 0 };
+                    scorers[key].goals += goalEntries.length;
+                }
+                for (let [player, goalEntries] of Object.entries(st.team2Goals)) {
+                    const key = `${player}_${m.team2}`;
+                    if (!scorers[key]) scorers[key] = { name: player, team: m.team2, goals: 0 };
+                    scorers[key].goals += goalEntries.length;
+                }
+                for (let [player, assists] of Object.entries(st.team1Assists)) {
+                    const key = `${player}_${m.team1}`;
+                    if (!assisters[key]) assisters[key] = { name: player, team: m.team1, assists: 0 };
+                    assisters[key].assists += assists.length;
+                }
+                for (let [player, assists] of Object.entries(st.team2Assists)) {
+                    const key = `${player}_${m.team2}`;
+                    if (!assisters[key]) assisters[key] = { name: player, team: m.team2, assists: 0 };
+                    assisters[key].assists += assists.length;
+                }
+                st.team1Reds.forEach(r => redCards.push({ player: r.player, team: m.team1, minute: r.minute }));
+                st.team2Reds.forEach(r => redCards.push({ player: r.player, team: m.team2, minute: r.minute }));
+            }
+        }
+        const scorersList = Object.values(scorers).sort((a,b)=>b.goals - a.goals);
+        const tbodyG = document.getElementById('goalscorers-body');
+        tbodyG.innerHTML = '';
+        scorersList.forEach(s => {
+            const flag = getFlagUrl(flagCodes[s.team]);
+            const owner = ownerMap[s.team] || "—";
+            const row = tbodyG.insertRow();
+            row.innerHTML = `<td>${s.name}</td><td><div class="player-team"><img class="flag-small" src="${flag}" width="24"> ${s.team}</div></td><td><b>${s.goals}</b></td><td>${owner}</td>`;
+        });
+        if (scorersList.length===0) tbodyG.innerHTML='<tr><td colspan="4">Пока нет голов</td></tr>';
+
+        const assistersList = Object.values(assisters).sort((a,b)=>b.assists - a.assists);
+        const tbodyA = document.getElementById('assists-body');
+        tbodyA.innerHTML = '';
+        assistersList.forEach(a => {
+            const flag = getFlagUrl(flagCodes[a.team]);
+            const owner = ownerMap[a.team] || "—";
+            const row = tbodyA.insertRow();
+            row.innerHTML = `<td>${a.name}</td><td><div class="player-team"><img class="flag-small" src="${flag}" width="24"> ${a.team}</div></td><td><b>${a.assists}</b></td><td>${owner}</td>`;
+        });
+        if (assistersList.length===0) tbodyA.innerHTML='<tr><td colspan="4">Пока нет передач</td></tr>';
+
+        const tbodyR = document.getElementById('reds-body');
+        tbodyR.innerHTML = '';
+        redCards.forEach(r => {
+            const flag = getFlagUrl(flagCodes[r.team]);
+            const owner = ownerMap[r.team] || "—";
+            const minuteStr = r.minute ? r.minute : "—";
+            const row = tbodyR.insertRow();
+            row.innerHTML = `<td>${r.player}</td><td><div class="player-team"><img class="flag-small" src="${flag}" width="24"> ${r.team}</div></td><td>${minuteStr}</td><td>${owner}</td>`;
+        });
+        if (redCards.length===0) tbodyR.innerHTML='<tr><td colspan="4">Нет удалений<tr></tr>';
+    }
+
+    // Получение полной таблицы группы (сортированная)
+    function getGroupTable(groupKey) {
+        const matchesData = schedule[groupKey];
+        const scores = allScores[groupKey];
+        const teamsSet = new Set();
+        matchesData.forEach(m => { teamsSet.add(m.team1); teamsSet.add(m.team2); });
+        const teams = Array.from(teamsSet);
+        let stats = {};
+        teams.forEach(t => { stats[t] = { played:0, wins:0, draws:0, losses:0, gf:0, ga:0, points:0 }; });
+        for (let i=0; i<matchesData.length; i++) {
+            const m = matchesData[i];
+            const s = scores[i];
+            if (!s) continue;
+            const g1 = s.score1, g2 = s.score2;
+            const t1=m.team1, t2=m.team2;
+            stats[t1].played++; stats[t2].played++;
+            stats[t1].gf += g1; stats[t1].ga += g2;
+            stats[t2].gf += g2; stats[t2].ga += g1;
+            if (g1>g2) { stats[t1].wins++; stats[t2].losses++; stats[t1].points+=3; }
+            else if (g2>g1) { stats[t2].wins++; stats[t1].losses++; stats[t2].points+=3; }
+            else { stats[t1].draws++; stats[t2].draws++; stats[t1].points+=1; stats[t2].points+=1; }
+        }
+        let table = teams.map(t => ({ team:t, played:stats[t].played, wins:stats[t].wins, draws:stats[t].draws, losses:stats[t].losses,
+            gf:stats[t].gf, ga:stats[t].ga, gd:stats[t].gf - stats[t].ga, points:stats[t].points }));
+        table.sort((a,b)=> b.points - a.points || b.gd - a.gd || b.gf - a.gf);
+        return table;
+    }
+
+    // Формирование рейтинга третьих мест
+    function getThirdPlaceRanking() {
+        let thirdTeams = [];
+        for (let g of Object.keys(schedule)) {
+            const table = getGroupTable(g);
+            if (table.length >= 3) {
+                const third = table[2];
+                thirdTeams.push({
+                    group: g,
+                    team: third.team,
+                    played: third.played,
+                    wins: third.wins,
+                    draws: third.draws,
+                    losses: third.losses,
+                    gf: third.gf,
+                    ga: third.ga,
+                    gd: third.gd,
+                    points: third.points
+                });
+            }
+        }
+        thirdTeams.sort((a,b) => {
+            if (a.points !== b.points) return b.points - a.points;
+            if (a.gd !== b.gd) return b.gd - a.gd;
+            return b.gf - a.gf;
+        });
+        return thirdTeams;
+    }
+
+    // Получить множество команд, которые выходят из третьих мест (топ-8)
+    function getQualifiedThirdTeams() {
+        const ranking = getThirdPlaceRanking();
+        const qualified = new Set();
+        for (let i=0; i<Math.min(8, ranking.length); i++) {
+            qualified.add(ranking[i].team);
+        }
+        return qualified;
+    }
+
+    // Отрисовка рейтинга третьих мест (таблица внизу)
+    function renderThirdPlaceTable() {
+        const ranking = getThirdPlaceRanking();
+        const qualifiedSet = getQualifiedThirdTeams();
+        const tbody = document.getElementById('third-place-body');
+        tbody.innerHTML = '';
+        ranking.forEach((item, idx) => {
+            const row = tbody.insertRow();
+            const isQualified = idx < 8;
+            if (isQualified) row.style.backgroundColor = '#b3e5fc';
+            const flag = getFlagUrl(flagCodes[item.team]);
+            const owner = ownerMap[item.team] || "—";
+            row.innerHTML = `
+                <td>${idx+1}</td>
+                <td>${item.group}</td>
+                <td><div class="player-team"><img class="flag-small" src="${flag}" width="24"> ${item.team}<span class="team-owner" style="margin-left:8px;">${owner}</span></div></td>
+                <td>${item.played}</td><td>${item.wins}</td><td>${item.draws}</td><td>${item.losses}</td>
+                <td>${item.gf}:${item.ga}</td><td>${item.gd}</td><td class="points-badge">${item.points}</td>
+            `;
+        });
+        if (ranking.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="10">Нет данных (не сыграно ни одного матча)</td></tr>';
+        }
+    }
+
+    // --------------------------------------------------------------
+    // 4. ОТРИСОВКА ВСЕХ ГРУПП С ПОДСВЕТКОЙ
+    // --------------------------------------------------------------
+    const container = document.getElementById('groups-container');
+
+    function renderAllGroups() {
+        container.innerHTML = '';
+        const groupOrder = ['A','B','C','D','E','F','G','H','I','J','K','L'];
+        const qualifiedThirdSet = getQualifiedThirdTeams();  // команды, вышедшие из 3-х мест
+        
+        for (let g of groupOrder) {
+            if (!schedule[g]) continue;
+            const table = getGroupTable(g);
+            const matches = schedule[g];
+            const scores = allScores[g];
+            
+            const groupDiv = document.createElement('div');
+            groupDiv.className = 'group-block';
+            groupDiv.id = `group-${g}`;
+            groupDiv.innerHTML = `
+                <div class="group-title">📌 ГРУППА ${g}</div>
+                <div class="group-inner">
+                    <table class="standings-table">
+                        <thead><tr><th>Команда</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>Мячи</th><th>±</th><th>О</th></tr></thead>
+                        <tbody id="tbody-${g}"></tbody>
+                    </table>
+                    <table class="matches-table">
+                        <thead><tr><th>Дата / Время (UTC+5)</th><th>Матч</th><th>Счёт</th><th></th></tr></thead>
+                        <tbody id="matches-tbody-${g}"></tbody>
+                    </table>
+                    <div class="group-actions"><button class="btn-update" data-group="${g}">🔄 Обновить таблицу</button><button class="btn-update reset-btn" data-group="${g}" data-reset="true">♻️ Сбросить все счета</button></div>
+                </div>
+            `;
+            container.appendChild(groupDiv);
+
+            // Заполнение турнирной таблицы группы с цветами
+            const tbodyStand = document.getElementById(`tbody-${g}`);
+            table.forEach((entry, idx) => {
+                const owner = ownerMap[entry.team] || "—";
+                const flagUrl = getFlagUrl(flagCodes[entry.team]);
+                const row = tbodyStand.insertRow();
+                let rowClass = '';
+                if (idx === 0) rowClass = 'top1-row';
+                else if (idx === 1) rowClass = 'top2-row';
+                else if (idx === 2 && qualifiedThirdSet.has(entry.team)) rowClass = 'top3-qualified-row';
+                if (rowClass) row.classList.add(rowClass);
+                row.innerHTML = `
+                    <td><div class="team-cell"><img class="flag-small" src="${flagUrl}"><div class="team-name"><span>${entry.team}</span><span class="team-owner">${owner}</span></div></div></td>
+                    <td>${entry.played}</td><td>${entry.wins}</td><td>${entry.draws}</td><td>${entry.losses}</td>
+                    <td>${entry.gf}:${entry.ga}</td><td>${entry.gd}</td><td class="points-badge">${entry.points}</td>
+                `;
+            });
+
+            // Таблица матчей (без изменений)
+            const tbodyMatches = document.getElementById(`matches-tbody-${g}`);
+            matches.forEach((m, idx) => {
+                const owner1 = ownerMap[m.team1] || "", owner2 = ownerMap[m.team2] || "";
+                const flag1 = getFlagUrl(flagCodes[m.team1]), flag2 = getFlagUrl(flagCodes[m.team2]);
+                const current = scores[idx];
+                const val1 = current ? current.score1 : '', val2 = current ? current.score2 : '';
+                const statsData = allStats[g][idx];
+                const hasStats = statsData && (Object.keys(statsData.team1Goals).length || Object.keys(statsData.team2Goals).length);
+                const row = tbodyMatches.insertRow();
+                row.className = 'match-row';
+                row.innerHTML = `
+                    <td class="match-datetime">${m.date} ${m.time}</td>
+                    <td><div class="match-teams"><img class="flag-small" src="${flag1}" width="28"> <strong>${m.team1}</strong> <span class="team-owner" style="font-size:9px;">${owner1}</span> <span>vs</span> <img class="flag-small" src="${flag2}" width="28"> <strong>${m.team2}</strong> <span class="team-owner" style="font-size:9px;">${owner2}</span></div></td>
+                    <td><input type="text" class="score-input score1" data-group="${g}" data-match="${idx}" value="${val1}" placeholder="—" style="width:70px;"> : <input type="text" class="score-input score2" data-group="${g}" data-match="${idx}" value="${val2}" placeholder="—" style="width:70px;"></td>
+                    <td><button class="btn-update stats-btn" data-group="${g}" data-match="${idx}">${hasStats?"📊 Статистика есть":"⚽ Статистика"}</button></td>
+                `;
+                const panelRow = document.createElement('tr');
+                panelRow.className = 'stats-panel-row';
+                panelRow.id = `stats-panel-${g}-${idx}`;
+                panelRow.innerHTML = `
+                    <td colspan="4">
+                        <div class="stats-form">
+                            <div class="stats-team"><strong>${m.team1}</strong>
+                                <label>⚽ Голы (с минутами):<br><small>Пример: Месси 23, Мартинес 67</small></label>
+                                <input type="text" id="goals1-${g}-${idx}" class="stats-input" placeholder="Игрок минута">
+                                <label>🎯 Голевые передачи (имена):</label>
+                                <input type="text" id="assists1-${g}-${idx}" class="stats-input" placeholder="Игрок1, Игрок2">
+                                <label>🟥 Красные карточки (игрок минута):</label>
+                                <input type="text" id="reds1-${g}-${idx}" class="stats-input" placeholder="Рамос 78">
+                            </div>
+                            <div class="stats-team"><strong>${m.team2}</strong>
+                                <label>⚽ Голы (с минутами):</label>
+                                <input type="text" id="goals2-${g}-${idx}" class="stats-input" placeholder="Игрок минута">
+                                <label>🎯 Голевые передачи:</label>
+                                <input type="text" id="assists2-${g}-${idx}" class="stats-input" placeholder="Игрок1, Игрок2">
+                                <label>🟥 Красные карточки:</label>
+                                <input type="text" id="reds2-${g}-${idx}" class="stats-input" placeholder="Пепе 90+2">
+                            </div>
+                        </div>
+                        <button class="btn-update save-stats" data-group="${g}" data-match="${idx}">💾 Сохранить статистику</button>
+                    </td>
+                `;
+                tbodyMatches.parentNode.insertAdjacentElement('afterend', panelRow);
+                if (statsData) {
+                    const goals1Input = document.getElementById(`goals1-${g}-${idx}`);
+                    const assists1Input = document.getElementById(`assists1-${g}-${idx}`);
+                    const reds1Input = document.getElementById(`reds1-${g}-${idx}`);
+                    const goals2Input = document.getElementById(`goals2-${g}-${idx}`);
+                    const assists2Input = document.getElementById(`assists2-${g}-${idx}`);
+                    const reds2Input = document.getElementById(`reds2-${g}-${idx}`);
+                    if (goals1Input) {
+                        let goalStr = [];
+                        for (let [p, entries] of Object.entries(statsData.team1Goals)) {
+                            entries.forEach(e => { goalStr.push(e.minute ? `${p} ${e.minute}` : p); });
+                        }
+                        goals1Input.value = goalStr.join(', ');
+                    }
+                    if (assists1Input) assists1Input.value = Object.keys(statsData.team1Assists).join(', ');
+                    if (reds1Input) reds1Input.value = statsData.team1Reds.map(r => r.minute ? `${r.player} ${r.minute}` : r.player).join(', ');
+                    if (goals2Input) {
+                        let goalStr2 = [];
+                        for (let [p, entries] of Object.entries(statsData.team2Goals)) {
+                            entries.forEach(e => { goalStr2.push(e.minute ? `${p} ${e.minute}` : p); });
+                        }
+                        goals2Input.value = goalStr2.join(', ');
+                    }
+                    if (assists2Input) assists2Input.value = Object.keys(statsData.team2Assists).join(', ');
+                    if (reds2Input) reds2Input.value = statsData.team2Reds.map(r => r.minute ? `${r.player} ${r.minute}` : r.player).join(', ');
+                }
+            });
+
+            // Обработчики кнопок
+            const updateBtn = groupDiv.querySelector(`.btn-update[data-group="${g}"]:not(.reset-btn):not(.stats-btn):not(.save-stats)`);
+            const resetBtn = groupDiv.querySelector(`.reset-btn[data-group="${g}"]`);
+            updateBtn.addEventListener('click', () => {
+                const inputs1 = groupDiv.querySelectorAll(`.score1[data-group="${g}"]`);
+                const inputs2 = groupDiv.querySelectorAll(`.score2[data-group="${g}"]`);
+                const newScores = [];
+                for (let i=0; i<inputs1.length; i++) {
+                    let raw1 = inputs1[i].value.trim(), raw2 = inputs2[i].value.trim();
+                    if (raw1==="" && raw2==="") newScores.push(null);
+                    else {
+                        let n1=parseInt(raw1,10), n2=parseInt(raw2,10);
+                        if (isNaN(n1)||isNaN(n2)) { alert("Введите числа для счёта"); return; }
+                        newScores.push({ score1:n1, score2:n2 });
+                    }
+                }
+                allScores[g] = newScores;
+                renderAllGroups();
+                renderThirdPlaceTable();
+                updateAllStatsTables();
+            });
+            resetBtn.addEventListener('click', () => {
+                allScores[g] = schedule[g].map(() => null);
+                allStats[g] = schedule[g].map(() => ({ team1Goals:{}, team1Assists:{}, team2Goals:{}, team2Assists:{}, team1Reds:[], team2Reds:[] }));
+                renderAllGroups();
+                renderThirdPlaceTable();
+                updateAllStatsTables();
+            });
+        }
+
+        // Обработчики для статистики
+        document.querySelectorAll('.stats-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const grp = btn.dataset.group, idx = btn.dataset.match;
+                const panel = document.getElementById(`stats-panel-${grp}-${idx}`);
+                if (panel) panel.classList.toggle('open');
+            });
+        });
+        document.querySelectorAll('.save-stats').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const grp = btn.dataset.group, matchIdx = parseInt(btn.dataset.match);
+                const goals1 = document.getElementById(`goals1-${grp}-${matchIdx}`).value;
+                const assists1 = document.getElementById(`assists1-${grp}-${matchIdx}`).value;
+                const reds1 = document.getElementById(`reds1-${grp}-${matchIdx}`).value;
+                const goals2 = document.getElementById(`goals2-${grp}-${matchIdx}`).value;
+                const assists2 = document.getElementById(`assists2-${grp}-${matchIdx}`).value;
+                const reds2 = document.getElementById(`reds2-${grp}-${matchIdx}`).value;
+
+                allStats[grp][matchIdx] = {
+                    team1Goals: parseGoalsWithMinutes(goals1),
+                    team1Assists: parseGoalsWithMinutes(assists1),
+                    team2Goals: parseGoalsWithMinutes(goals2),
+                    team2Assists: parseGoalsWithMinutes(assists2),
+                    team1Reds: parseReds(reds1),
+                    team2Reds: parseReds(reds2)
+                };
+                updateAllStatsTables();
+                renderAllGroups();
+                renderThirdPlaceTable();
+            });
+        });
+    }
+
+    // Первичный запуск
+    renderAllGroups();
+    renderThirdPlaceTable();
+    updateAllStatsTables();
+</script>
+</body>
+</html>
